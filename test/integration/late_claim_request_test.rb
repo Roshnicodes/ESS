@@ -85,6 +85,19 @@ class LateClaimRequestTest < ActionDispatch::IntegrationTest
     assert_empty claim.approval_steps
   end
 
+  test "an admin (e.g. Programme Director-HR) sees the request and can approve it" do
+    r = LateClaimRequest.new(user: @emp, claim_month: @oct, reason: "On leave").ask!
+    admin = user("ADMIN")
+    assert Notification.exists?(user: admin, notifiable: r, kind: "late_claim_pending")
+    sign_in admin
+    get authenticated_root_path
+    assert_match "Late Claim Requests", response.body
+    get approvals_late_claim_requests_path
+    assert_match @emp.name, response.body
+    patch approve_approvals_late_claim_request_path(r), params: { remark: "Verified" }
+    assert r.reload.approved?
+  end
+
   test "PD HR rejects: October stays closed and the employee sees why" do
     r = LateClaimRequest.new(user: @emp, claim_month: @oct, reason: "Forgot").ask!
     sign_in @hr

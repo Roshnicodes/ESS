@@ -1,5 +1,5 @@
 # Local mileage after the cutoff day: the employee writes why the claim is late and asks PD HR.
-# Any PD HR approves (with a remark) → that month opens again for that employee only; rejected → stays
+# "PD HR" = role PD HR or admin (User#hr?, as everywhere in ESS). Any of them approves (with a remark) → that month opens again for that employee only; rejected → stays
 # closed. The claim then sent goes L1 → L2 → … with the COO as the last approver before Finance
 # (see TourClaim#extra_needs).
 class LateClaimRequest < ApplicationRecord
@@ -27,8 +27,8 @@ class LateClaimRequest < ApplicationRecord
 
   # The COO (designation "COO") is the last approver of a late claim.
   def self.coo = User.where(active: true).where("UPPER(TRIM(designation)) = ?", COO_DESIGNATION).order(:id).first
-  def self.hr_people = User.where(active: true, role: "pd_hr").to_a
-  def self.decider?(user) = user.present? && user.pd_hr?
+  def self.hr_people = User.where(active: true, role: %w[pd_hr admin]).to_a
+  def self.decider?(user) = user.present? && user.hr?
 
   def self.approved_for?(user, month)
     user && month && approved.exists?(user_id: user.id, claim_month: month.to_date.beginning_of_month)
@@ -36,7 +36,7 @@ class LateClaimRequest < ApplicationRecord
 
   def month_label = claim_month.strftime("%b-%Y")
 
-  def decidable_by?(by) = pending? && by.present? && by.pd_hr? && by.id != user_id
+  def decidable_by?(by) = pending? && by.present? && by.hr? && by.id != user_id
 
   def ask!
     transaction do
