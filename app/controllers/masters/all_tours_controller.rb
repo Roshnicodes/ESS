@@ -26,7 +26,12 @@ class Masters::AllToursController < ApplicationController
     "cancelled"      => [ "Cancelled",               "tours.status = 'cancelled'" ]
   }.freeze
 
+  # 0 = tour plan running today, 1 = upcoming tour plan, 2 = earlier (and every local mileage month)
+  WHEN_SQL = "CASE WHEN tours.tour_type <> 'tour' THEN 2 WHEN tours.from_date <= :today AND tours.to_date >= :today THEN 0 " \
+             "WHEN tours.from_date > :today THEN 1 ELSE 2 END".freeze
+
   SORTS = {
+    "current_first" => [ "Today's tours first (then upcoming, then earlier)", nil ],   # built in #order_sql (needs today)
     "newest"        => [ "Latest created first", "tours.created_at DESC, tours.id DESC" ],
     "oldest"        => [ "Oldest created first", "tours.created_at ASC, tours.id ASC" ],
     "tour_date_desc" => [ "Tour date – latest first", "tours.from_date DESC, tours.id DESC" ],
@@ -36,7 +41,7 @@ class Masters::AllToursController < ApplicationController
   }.freeze
 
   def index
-    @sort = SORTS.key?(params[:sort]) ? params[:sort] : "newest"
+    @sort = SORTS.key?(params[:sort]) ? params[:sort] : "current_first"
     @tours = Tour.includes(:user, :approver, :l2_approver, :tour_claim).joins(:user)
     if params[:q].present?
       q = "%#{Tour.sanitize_sql_like(params[:q].strip)}%"
@@ -50,19 +55,48 @@ class Masters::AllToursController < ApplicationController
     @tours = @tours.where("tours.from_date <= ?", @to) if @to
     @total = @tours.count
     # date-wise headings: by created date (latest / oldest created) or by tour date (tour date sorts)
-    @group_by = { "newest" => :created, "oldest" => :created, "tour_date_desc" => :tour_date, "tour_date_asc" => :tour_date }[@sort]
+    @group_by = { "current_first" => :current, "newest" => :created, "oldest" => :created,
+                  "tour_date_desc" => :tour_date, "tour_date_asc" => :tour_date }[@sort]
     @day_counts = day_counts(@tours) if @group_by
-    @tours = @tours.order(Arel.sql(SORTS[@sort].last)).page(params[:page]).per(30)
+    @tours = @tours.order(Arel.sql(order_sql)).page(params[:page]).per(30)
   end
 
-  # The day a row is listed under, and how many tours (with the same filters) fall on each day
-  helper_method def group_day(tour) = @group_by == :tour_date ? tour.from_date : tour.created_at.to_date
+  # The heading a row is listed under: a day, or for "Today's tours first" [running/upcoming/earlier, start day]
+  helper_method def group_day(tour)
+    case @group_by
+    when :created   then tour.created_at.to_date
+    when :tour_date then tour.from_date
+    else [ tour_when(tour), tour.from_date ]
+    end
+  end
+
+  # 0 running today · 1 upcoming · 2 earlier (local mileage is a whole month, so always "earlier")
+  helper_method def tour_when(tour)
+    today = Date.current
+    return 2 unless tour.type_tour?
+    tour.from_date <= today && tour.to_date >= today ? 0 : (tour.from_date > today ? 1 : 2)
+  end
 
   private
 
+  def when_sql = Tour.sanitize_sql([ WHEN_SQL, today: Date.current ])
+
+  # running today: latest start first · upcoming: nearest first · earlier: most recent first
+  def order_sql
+    return SORTS[@sort].last unless @sort == "current_first"
+    "#{when_sql}, CASE WHEN #{when_sql} = 1 THEN tours.from_date END ASC, tours.from_date DESC, tours.created_at DESC, tours.id DESC"
+  end
+
   def day_counts(scope)
-    day = @group_by == :tour_date ? "tours.from_date" : "DATE(tours.created_at AT TIME ZONE 'UTC' AT TIME ZONE '#{Time.zone.tzinfo.name}')"
-    scope.unscope(:includes).group(Arel.sql(day)).count.transform_keys(&:to_date)
+    scope = scope.unscope(:includes)
+    case @group_by
+    when :current
+      scope.group(Arel.sql(when_sql), "tours.from_date").count.transform_keys { |(w, d)| [ w.to_i, d.to_date ] }
+    when :tour_date
+      scope.group("tours.from_date").count.transform_keys(&:to_date)
+    else
+      scope.group(Arel.sql("DATE(tours.created_at AT TIME ZONE 'UTC' AT TIME ZONE '#{Time.zone.tzinfo.name}')")).count.transform_keys(&:to_date)
+    end
   end
 
   def parse_date(value)

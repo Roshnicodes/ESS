@@ -15,8 +15,23 @@ class AllToursFilterTest < ActionDispatch::IntegrationTest
 
   def ids = response.body.scan(%r{href="/tours/(\d+)/edit"}).flatten.map(&:to_i).uniq
 
-  test "rows are grouped under a date heading: today first, older days after" do
+  test "by default tours running today come first, then upcoming (nearest first), then earlier" do
+    running = @emp.tours.create!(from_date: Date.current - 1, to_date: Date.current + 1, send_now: true,
+      tour_visits_attributes: [ { visit_date: Date.current, place: "Bhopal", planned_activity: "Today" } ])
+    running.update_columns(created_at: 5.days.ago)   # made long ago, still first
     get masters_all_tours_path
+    assert_response :success
+    order = ids
+    assert order.index(running.id) < order.index(@pending.id), "running today before upcoming"
+    assert order.index(@pending.id) < order.index(@draft.id), "nearest upcoming first"
+    assert order.index(@draft.id) < order.index(@old.id), "earlier tours last"
+    assert_match "On tour today · starts #{running.from_date.strftime('%d/%m/%Y')}", response.body
+    assert_match "Upcoming · starts", response.body
+    assert_match "Earlier · starts", response.body
+  end
+
+  test "rows are grouped under a date heading: today first, older days after" do
+    get masters_all_tours_path(sort: "newest")
     today = response.body.index("Today · #{Date.current.strftime('%d/%m/%Y')}")
     old_day = response.body.index(@old.created_at.to_date.strftime("%d/%m/%Y") + "\n")
     assert today, "today's heading"
@@ -26,8 +41,8 @@ class AllToursFilterTest < ActionDispatch::IntegrationTest
     assert_no_match "Today · ", response.body, "no headings when sorted by name"
   end
 
-  test "latest created comes first by default; oldest-first and tour-date sorts work" do
-    get masters_all_tours_path
+  test "latest created first, oldest-first and tour-date sorts work" do
+    get masters_all_tours_path(sort: "newest")
     assert_response :success
     assert ids.index(@draft.id) < ids.index(@old.id)
     get masters_all_tours_path(sort: "oldest")

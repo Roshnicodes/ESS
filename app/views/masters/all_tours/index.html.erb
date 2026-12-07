@@ -34,8 +34,14 @@
         <% last_day = day %>
         <tr class="bg-brand-50/70">
           <td colspan="7" class="py-2 text-sm font-bold text-brand-800">
-            <%= { Date.current => "Today · ", Date.yesterday => "Yesterday · " }[day] %><%= day.strftime("%d/%m/%Y") %>
-            <span class="ml-1 font-normal text-slate-500">(<%= @day_counts[day].to_i %> <%= @group_by == :tour_date ? "starting this day" : "created" %>)</span>
+            <% if @group_by == :current %>
+              <% w, start = day %>
+              <%= ["On tour today", "Upcoming", "Earlier"][w] %> · starts <%= start.strftime("%d/%m/%Y") %><%= " (today)" if start == Date.current %>
+              <span class="ml-1 font-normal text-slate-500">(<%= @day_counts[day].to_i %> <%= "tour".pluralize(@day_counts[day].to_i) %>)</span>
+            <% else %>
+              <%= { Date.current => "Today · ", Date.yesterday => "Yesterday · " }[day] %><%= day.strftime("%d/%m/%Y") %>
+              <span class="ml-1 font-normal text-slate-500">(<%= @day_counts[day].to_i %> <%= @group_by == :tour_date ? "starting this day" : "created" %>)</span>
+            <% end %>
           </td>
         </tr>
       <% end %>
