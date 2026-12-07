@@ -1,11 +1,17 @@
 # Employee side: read the IOMs / Circulars addressed to them and open the attachments.
 class CircularsController < ApplicationController
+  include ExcelDownload
   include ListSearch
   before_action :set_circular, only: %i[show attachment]
 
   def index
     @circulars = search_columns(scope, %w[circulars.topic circulars.description circulars.topic_type])
-                   .includes(:created_by).with_attached_attachments.newest_first.page(params[:page]).per(20)
+    if request.format.xlsx?
+      list = @circulars.includes(:created_by).with_attached_attachments.newest_first
+      return send_excel("iom_circular", [ "Type", "Topic", "Description", "Date", "Attachments" ],
+                        list.map { |c| [ c.type_label, c.topic, c.description, c.created_at.to_date, c.attachments.map { |a| a.filename.to_s }.join(", ") ] })
+    end
+    @circulars = @circulars.includes(:created_by).with_attached_attachments.newest_first.page(params[:page]).per(20)
   end
 
   def show

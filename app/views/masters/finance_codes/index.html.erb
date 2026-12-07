@@ -1,6 +1,7 @@
 <% content_for :title, "Project BLI Upload" %>
 <%= page_header("Project · BLI · Code", "Upload the finance BLI CSV. PD Finance will only see BLI and codes that belong to the selected project.", icon_name: :clipboard) do %>
   <%= print_button %>
+  <%= excel_button %>
   <%= link_to template_masters_finance_codes_path, class: "btn-light", data: { turbo: false } do %><%= icon(:receipt) %> Download CSV Format<% end %>
 <% end %>
 

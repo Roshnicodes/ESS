@@ -1,6 +1,7 @@
 # Admin-managed project → BLI → code mapping used at PD Finance approval.
 class Masters::FinanceCodesController < ApplicationController
   include ListSearch
+  include ExcelDownload
   before_action :require_admin
 
   def index
@@ -8,7 +9,11 @@ class Masters::FinanceCodesController < ApplicationController
                                %w[projects.name budget_line_items.name budget_line_item_codes.name])
                   .includes(:project, :budget_line_item, :budget_line_item_code)
                   .order("projects.name", "project_budget_line_items.id")
-                                     .page(params[:page]).per(50)
+    if request.format.xlsx?
+      return send_excel("project_bli_code", [ "Project", "Budget Line Item (BLI)", "BLI Code", "Status" ],
+                        @mappings.map { |m| [ m.project.name, m.budget_line_item.name, m.budget_line_item_code.name, m.active? ? "Active" : "Inactive" ] })
+    end
+    @mappings = @mappings.page(params[:page]).per(50)
     @mapping_count = ProjectBudgetLineItem.active.count
     @project_count = Project.joins(:project_budget_line_items).merge(ProjectBudgetLineItem.active).distinct.count
   end

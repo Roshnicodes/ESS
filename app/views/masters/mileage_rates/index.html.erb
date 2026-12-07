@@ -1,6 +1,7 @@
 <% content_for :title, "Per KM Rate" %>
 <%= page_header("Per KM Rate", "Only PD Finance can change. Every change is stored with its effective date.", icon_name: :rupee) do %>
   <%= print_button %>
+  <%= excel_button %>
 <% end %>
 <%= error_box(@rate) %>
 <div class="grid gap-5 lg:grid-cols-[360px_1fr]">

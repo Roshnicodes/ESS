@@ -1,5 +1,6 @@
 # Admin: IOM / Circular – write it, attach the files, choose who is told, activate / deactivate.
 class Masters::CircularsController < ApplicationController
+  include ExcelDownload
   include ListSearch
   # Every employee may READ a circular, so reading rights alone must not open these
   # screens – writing one is an admin job.
@@ -8,7 +9,13 @@ class Masters::CircularsController < ApplicationController
 
   def index
     @circulars = search_columns(Circular.all, %w[circulars.topic circulars.description circulars.topic_type])
-                   .includes(:created_by, :circular_recipients).with_attached_attachments.newest_first.page(params[:page]).per(20)
+    if request.format.xlsx?
+      list = @circulars.includes(:created_by, :circular_recipients).with_attached_attachments.newest_first
+      return send_excel("iom_circular_master", [ "Type", "Topic", "Description", "Date", "Sent to", "Attachments", "Notified On", "Active", "Published By" ],
+                        list.map { |c| [ c.type_label, c.topic, c.description, c.created_at.to_date, c.audience_label,
+                                         c.attachments.map { |a| a.filename.to_s }.join(", "), c.notified_at, c.active?, c.created_by&.name ] })
+    end
+    @circulars = @circulars.includes(:created_by, :circular_recipients).with_attached_attachments.newest_first.page(params[:page]).per(20)
   end
 
   def new

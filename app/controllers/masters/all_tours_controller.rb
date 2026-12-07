@@ -2,6 +2,7 @@
 # Filters: employee, type, stage (pending / plan approved / claim approved / prepared …), tour status,
 # a date range on the tour dates, and the sort order HR wants (latest first by default).
 class Masters::AllToursController < ApplicationController
+  include ExcelDownload
   before_action { raise CanCan::AccessDenied, "Only admin" unless current_user.admin? }
 
   CLAIM_STATUS = "(SELECT c.status FROM tour_claims c WHERE c.tour_id = tours.id LIMIT 1)".freeze
@@ -54,6 +55,7 @@ class Masters::AllToursController < ApplicationController
     @tours = @tours.where("tours.to_date >= ?", @from) if @from       # tour dates overlapping the range
     @tours = @tours.where("tours.from_date <= ?", @to) if @to
     @total = @tours.count
+    return send_excel("all_tours", TOUR_HEADERS, tour_rows(@tours.order(Arel.sql(order_sql)).includes(:approver, :l2_approver, :l3_approver, :tour_visits, { approval_steps: :approver }, user: :location, tour_claim: %i[l1_approver l2_approver extra_approver finance_approver returned_by rejected_by]))) if request.format.xlsx?
     # date-wise headings: by created date (latest / oldest created) or by tour date (tour date sorts)
     @group_by = { "current_first" => :current, "newest" => :created, "oldest" => :created,
                   "tour_date_desc" => :tour_date, "tour_date_asc" => :tour_date }[@sort]

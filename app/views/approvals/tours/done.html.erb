@@ -1,6 +1,7 @@
 <% content_for :title, "Tour Approval History" %>
 <%= page_header("Tour Approval History", "Tours you have forwarded, approved, returned or rejected – and tours returned to your team member", icon_name: :clock) do %>
   <%= print_button %>
+  <%= excel_button %>
 <% end %>
 <% labels = { "l1_approved" => ["Forwarded", "bg-sky-50 text-sky-700 ring-sky-300/60"], "l2_approved" => ["Forwarded", "bg-sky-50 text-sky-700 ring-sky-300/60"], "extra_forwarded" => ["Forwarded", "bg-sky-50 text-sky-700 ring-sky-300/60"], "approved" => ["Plan approved", "bg-emerald-50 text-emerald-700 ring-emerald-300/60"],
               "returned" => ["Returned", "bg-orange-50 text-orange-700 ring-orange-300/60"], "rejected" => ["Rejected", "bg-rose-50 text-rose-700 ring-rose-300/60"] } %>

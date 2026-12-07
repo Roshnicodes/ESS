@@ -1,6 +1,7 @@
 <% content_for :title, "Mode of Travel" %>
 <%= page_header("Mode of Travel Master", "Add modes, enable / disable them, and set per-km rate for local mileage.", icon_name: :route) do %>
   <%= print_button %>
+  <%= excel_button %>
   <%= link_to new_masters_travel_mode_path, class: "btn-primary" do %><%= icon(:plus) %> Add Mode of Travel<% end %>
 <% end %>
 <% yes = ->(b) { b ? icon(:check_circle, "h-5 w-5 text-emerald-500") : tag.span("—", class: "text-slate-300") } %>

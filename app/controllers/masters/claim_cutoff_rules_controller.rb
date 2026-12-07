@@ -1,11 +1,17 @@
 # PD HR: Local mileage cutoff day – for all employees or employee-wise.
 class Masters::ClaimCutoffRulesController < ApplicationController
+  include ExcelDownload
   load_and_authorize_resource
 
   def index
     @global    = ClaimCutoffRule.global
     @overrides = ClaimCutoffRule.overrides.includes(:user, :updated_by).joins(:user).order("users.name")
     @logs      = ActivityLog.where(trackable_type: "ClaimCutoffRule").includes(:actor, :trackable).recent.limit(20)
+    return unless request.format.xlsx?
+    rows = []
+    rows << [ "All employees", "", @global.cutoff_day, @global.remark, @global.updated_at, @global.updated_by&.name ] if @global
+    rows += @overrides.map { |r| [ r.user.name, r.user.emp_code, r.cutoff_day, r.remark, r.updated_at, r.updated_by&.name ] }
+    send_excel("local_mileage_cutoff_day", [ "Employee", "Emp Code", "Cutoff Day", "Remark", "Updated On", "Updated By" ], rows)
   end
 
   def new

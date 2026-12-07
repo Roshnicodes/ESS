@@ -1,6 +1,7 @@
 <% content_for :title, "Pending Tour Approval" %>
 <%= page_header("Pending Tour Approval", "#{@tours.size} pending with you · click 👁 to open, see everything and act", icon_name: :check_badge) do %>
   <%= print_button %>
+  <%= excel_button %>
 <% end %>
 
 <%= render "shared/date_range_filter", url: approvals_tours_path, from: @from_date, to: @to_date %>

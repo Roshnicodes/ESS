@@ -2,6 +2,7 @@
 <% approved = @tours.count(&:approved?) %>
 <%= page_header("Colleagues on tour today", "#{d(@day)} · #{@tours.size} on tour · #{approved} plan approved · #{@tours.size - approved} waiting for approval", icon_name: :building) do %>
   <%= print_button %>
+  <%= excel_button %>
 <% end %>
 
 <div class="card overflow-hidden fade-up" data-controller="dialog table-filter">

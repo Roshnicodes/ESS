@@ -104,6 +104,14 @@ module ApplicationHelper
 
   def role_label(user) = { "pd_hr" => "PD HR", "pd_finance" => "PD Finance", "mis" => "MIS" }.fetch(user.role, user.role.humanize)
 
+  # "Download Excel" for the list on this page – same filters / search, every page (not just this one)
+  def excel_button(label: "Download Excel")
+    link_to url_for(request.query_parameters.except("page").merge(format: "xlsx", only_path: true)),
+            class: "btn-light", data: { turbo: false }, title: "Download this list as Excel (with the filters applied)" do
+      icon(:download) + " " + label
+    end
+  end
+
   ACTION_LABELS = {
     "submitted" => "Tour sent for approval", "approved" => "Tour approved", "self_sanctioned" => "Tour self-sanctioned",
     "cancelled" => "Tour cancelled", "claim_created" => "Claim form prepared", "claim_submitted" => "Claim sent", "claim_edited_resubmitted" => "Claim edited & sent again for approval",

@@ -1,6 +1,7 @@
 <% content_for :title, "Local Claim Cutoff Day" %>
 <%= page_header("Local Mileage Cutoff Day", "Decides which month an employee sees in Local Mileage Claim.", icon_name: :calendar) do %>
   <%= print_button %>
+  <%= excel_button %>
   <%= render "shared/activity_button", id: "cutoff-history", title: "Change history", sections: [["Changes", @logs]] %>
 <% end %>
 <% day = @global&.cutoff_day || ClaimCutoffRule::DEFAULT_DAY %>

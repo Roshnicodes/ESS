@@ -2,6 +2,7 @@
 <% content_for :title, local ? "Local Mileage History" : "Tour History" %>
 <%= page_header(local ? "Local Mileage History" : "My Tour History", "Status of every plan and its claim, with dates.", icon_name: local ? :receipt : :clock) do %>
   <%= print_button %>
+  <%= excel_button %>
   <%= link_to new_tour_path(type: local ? "local" : nil), class: "btn-primary" do %><%= icon(:plus) %> <%= local ? "Local Mileage Claim" : "Tour Plan" %><% end %>
 <% end %>
 <%= render "tours/late_claim", month: @late_month, request: @late_request, tour: @late_tour if local && @late_needed %>

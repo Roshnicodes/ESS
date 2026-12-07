@@ -1,6 +1,7 @@
 class ToursController < ApplicationController
   include TourDateRange
   include ListSearch
+  include ExcelDownload
   before_action :set_type, only: %i[index new create]
   before_action :set_tour_date_range, only: :index
   load_and_authorize_resource only: %i[show cancel]
@@ -10,7 +11,10 @@ class ToursController < ApplicationController
   # Tour History / Local Mileage History
   def index
     @tours = search_tours(within_tour_dates(current_user.tours.where(tour_type: @type)))
-                         .includes(:approver, :l2_approver, :decided_by, :returned_by, :l1_approved_by, user: :location, tour_claim: %i[approved_by rejected_by l1_approver l2_approver])
+    if request.format.xlsx?
+      return send_excel(@type == "local" ? "local_mileage_history" : "tour_history", TOUR_HEADERS, tour_rows(@tours.includes(:approver, :l2_approver, :l3_approver, :tour_visits, { approval_steps: :approver }, user: :location, tour_claim: %i[l1_approver l2_approver extra_approver finance_approver returned_by rejected_by]).newest_first))
+    end
+    @tours = @tours.includes(:approver, :l2_approver, :decided_by, :returned_by, :l1_approved_by, user: :location, tour_claim: %i[approved_by rejected_by l1_approver l2_approver])
                          .includes({ approval_steps: :approver }, activity_logs: :actor, tour_claim: :activity_logs)
                          .newest_first.page(params[:page]).per(20)
     @unread = unread_counts(@tours)

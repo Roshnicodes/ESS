@@ -2,10 +2,18 @@
 #   Tour modes  -> ₹0 per km (amount typed in claim)
 #   Local modes -> ₹/km; rate > 0 means KM × rate, rate 0 means KM and total typed (e.g. Public Transport)
 class Masters::TravelModesController < ApplicationController
+  include ExcelDownload
   load_and_authorize_resource
 
   def index
     @travel_modes = TravelMode.ordered.includes(:mileage_rates, mode_approvers: :user)
+    return unless request.format.xlsx?
+    who = ->(list) { list.map { |a| a.user.designation.presence || a.user.name }.join(" → ") }
+    send_excel("mode_of_travel", [ "#", "Mode of Travel", "Tour Plan", "Claim A (City)", "Local Mileage", "Per KM Amount",
+                                   "Extra approval", "Tatkal approval", "Notify", "Active" ],
+               @travel_modes.map { |m| [ m.position, m.name, m.for_tour_plan?, m.for_city_travel?, m.for_local_travel?,
+                                         (m.for_local_travel? && m.km_based? ? m.current_rate.to_d : 0.to_d),
+                                         who.(m.approver_chain), who.(m.tatkal_chain), who.(m.watchers), m.active? ] })
   end
 
   def new

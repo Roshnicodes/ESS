@@ -1,4 +1,5 @@
 class DashboardController < ApplicationController
+  include ExcelDownload
   def index
     u = current_user
     tours = u.tours
@@ -60,5 +61,8 @@ class DashboardController < ApplicationController
     @tours = Tour.planned_on(@day)
                  .includes(:approver, :l2_approver, { approval_steps: :approver }, { tour_visits: :travel_mode }, user: :location)
                  .order(Arel.sql("CASE WHEN tours.status = 'approved' THEN 0 ELSE 1 END"), :from_date).to_a
+    return unless request.format.xlsx?
+    rows = tour_rows(@tours).zip(@tours).map { |row, t| row + [ t.tour_visits.select { |v| v.visit_date == @day }.map(&:place).compact_blank.uniq.join(", ") ] }
+    send_excel("on_tour_today", TOUR_HEADERS + [ "Today at" ], rows)
   end
 end

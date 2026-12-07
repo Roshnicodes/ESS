@@ -1,6 +1,7 @@
 <% content_for :title, "IOM / Circular" %>
 <%= page_header("IOM / Circular", "Office memos and circulars shared with you.", icon_name: :megaphone) do %>
   <%= print_button %>
+  <%= excel_button %>
   <%= link_to masters_circulars_path, class: "btn-light" do %><%= icon(:cog) %> Manage<% end if current_user.admin? %>
 <% end %>
 
