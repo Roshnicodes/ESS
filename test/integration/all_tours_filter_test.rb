@@ -15,6 +15,17 @@ class AllToursFilterTest < ActionDispatch::IntegrationTest
 
   def ids = response.body.scan(%r{href="/tours/(\d+)/edit"}).flatten.map(&:to_i).uniq
 
+  test "rows are grouped under a date heading: today first, older days after" do
+    get masters_all_tours_path
+    today = response.body.index("Today · #{Date.current.strftime('%d/%m/%Y')}")
+    old_day = response.body.index(@old.created_at.to_date.strftime("%d/%m/%Y") + "\n")
+    assert today, "today's heading"
+    assert old_day && today < old_day, "older day comes after today"
+    assert_match "(2 created)", response.body   # the two tours made today (pending + draft)
+    get masters_all_tours_path(sort: "employee")
+    assert_no_match "Today · ", response.body, "no headings when sorted by name"
+  end
+
   test "latest created comes first by default; oldest-first and tour-date sorts work" do
     get masters_all_tours_path
     assert_response :success

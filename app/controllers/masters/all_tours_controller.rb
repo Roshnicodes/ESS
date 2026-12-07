@@ -49,10 +49,21 @@ class Masters::AllToursController < ApplicationController
     @tours = @tours.where("tours.to_date >= ?", @from) if @from       # tour dates overlapping the range
     @tours = @tours.where("tours.from_date <= ?", @to) if @to
     @total = @tours.count
+    # date-wise headings: by created date (latest / oldest created) or by tour date (tour date sorts)
+    @group_by = { "newest" => :created, "oldest" => :created, "tour_date_desc" => :tour_date, "tour_date_asc" => :tour_date }[@sort]
+    @day_counts = day_counts(@tours) if @group_by
     @tours = @tours.order(Arel.sql(SORTS[@sort].last)).page(params[:page]).per(30)
   end
 
+  # The day a row is listed under, and how many tours (with the same filters) fall on each day
+  helper_method def group_day(tour) = @group_by == :tour_date ? tour.from_date : tour.created_at.to_date
+
   private
+
+  def day_counts(scope)
+    day = @group_by == :tour_date ? "tours.from_date" : "DATE(tours.created_at AT TIME ZONE 'UTC' AT TIME ZONE '#{Time.zone.tzinfo.name}')"
+    scope.unscope(:includes).group(Arel.sql(day)).count.transform_keys(&:to_date)
+  end
 
   def parse_date(value)
     Date.parse(value.to_s) if value.present?
