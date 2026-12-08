@@ -41,7 +41,7 @@
     <thead><tr><th>Employee</th><th>Designation</th><th>Department</th><th>Branch</th><th>Level</th><th>L-1 (Reporting)</th><th>L-2 (Functional)</th><th>Finance</th><th>Role</th><th>Status</th><th class="no-print"></th></tr></thead>
     <tbody><% @users.each do |u| %>
       <tr class="<%= 'opacity-50' unless u.active? %>">
-        <td data-label="Employee"><div class="flex items-center gap-2.5"><%= avatar(u, size: "h-8 w-8 text-xs") %><div class="leading-tight"><b><%= u.name %></b><div class="muted"><%= u.emp_code %><%= " · #{u.email}" if u.email %></div></div></div></td>
+        <td data-label="Employee"><div class="flex items-center gap-2.5"><%= avatar(u, size: "h-8 w-8 text-xs") %><div class="leading-tight"><b><%= u.name %></b><div class="muted"><%= u.emp_code %><% if u.email %> · <span class="print-break"><%= u.email %></span><% end %></div></div></div></td>
         <td data-label="Designation"><%= u.designation %></td>
         <td data-label="Department"><%= u.department %></td>
         <td data-label="Branch"><%= u.branch || u.location %><%= tag.div(u.sub_branch, class: "muted") if u.sub_branch && u.sub_branch != u.branch %></td>
