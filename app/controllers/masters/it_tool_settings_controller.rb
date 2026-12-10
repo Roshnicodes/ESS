@@ -12,6 +12,10 @@ class Masters::ItToolSettingsController < ApplicationController
     "OLD_ESS_SSO_SECRET" => [ "Old ESS secret (same value inside ess_sso.php on the old ESS) – blank = old ESS opens its login page", nil ],
     "ASA_KRA_URL"        => [ "ASA KRA address", "https://asakra.asaindia.org" ],
     "ASA_KRA_SSO_SECRET" => [ "ASA KRA secret (ESS_SSO_SECRET on the ASA KRA server)", nil ],
+    "APURTI_URL"         => [ "Apurti (Asset Management) address – blank = Apurti shows “not connected yet”", nil ],
+    "APURTI_SSO_SECRET"  => [ "Apurti secret (ESS_SSO_SECRET on the Apurti server)", nil ],
+    "LEAP_URL"           => [ "LEAP address – blank = LEAP shows “not connected yet”", nil ],
+    "LEAP_SSO_SECRET"    => [ "LEAP secret (ESS_SSO_SECRET on the LEAP server)", nil ],
     "EXAM_URL"           => [ "Exam portal address (opens its own login) – blank = Exam shows “not connected yet”", nil ],
     "EXAM_ACCESS_CODES"  => [ "Who else sees Exam (besides PD HR / admin) – employee codes, comma separated", ExternalAppLink::EXAM_DEFAULT_CODES ]
   }.freeze

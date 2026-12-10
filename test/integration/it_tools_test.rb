@@ -3,7 +3,7 @@ require "test_helper"
 class ItToolsTest < ActionDispatch::IntegrationTest
   setup do
     @emp = user("1025")
-    @keys = %w[KRA_SSO_SECRET GEOHUB_SSO_SECRET GEOHUB_URL KRA_PORTAL_URL OLD_ESS_SSO_SECRET OLD_ESS_URL ASA_KRA_SSO_SECRET ASA_KRA_URL EXAM_URL EXAM_ACCESS_CODES]
+    @keys = %w[KRA_SSO_SECRET GEOHUB_SSO_SECRET GEOHUB_URL KRA_PORTAL_URL OLD_ESS_SSO_SECRET OLD_ESS_URL ASA_KRA_SSO_SECRET ASA_KRA_URL EXAM_URL EXAM_ACCESS_CODES APURTI_URL APURTI_SSO_SECRET LEAP_URL LEAP_SSO_SECRET]
     @env = ENV.to_h.slice(*@keys)
   end
   teardown { @keys.each { |k| ENV[k] = @env[k] } }
@@ -26,6 +26,27 @@ class ItToolsTest < ActionDispatch::IntegrationTest
     assert_equal "/users/ess_sign_in/#{@emp.emp_code}", uri.path
     expected = OpenSSL::HMAC.hexdigest("SHA256", "asakra-secret", "#{@emp.emp_code}:#{q['expires_at']}")
     assert_equal expected, q["signature"]
+  end
+
+  test "Apurti and LEAP: not connected until set up, then a signed link with the employee code (their own password not needed)" do
+    %w[APURTI_URL APURTI_SSO_SECRET LEAP_URL LEAP_SSO_SECRET].each { ENV[_1] = nil }
+    sign_in @emp
+    get it_tool_path("apurti")
+    assert_redirected_to authenticated_root_path
+    assert_match "not connected", flash[:alert]
+
+    ENV["APURTI_URL"] = "https://apurti.example.org/"; ENV["APURTI_SSO_SECRET"] = "apurti-secret"
+    ENV["LEAP_URL"] = "https://leap.example.org"; ENV["LEAP_SSO_SECRET"] = "leap-secret"
+    get authenticated_root_path
+    { "apurti" => [ "apurti.example.org", "apurti-secret" ], "leap" => [ "leap.example.org", "leap-secret" ] }.each do |tool, (host, secret)|
+      assert_match it_tool_path(tool), response.body
+      get it_tool_path(tool)
+      uri = URI.parse(response.location)
+      q = URI.decode_www_form(uri.query).to_h
+      assert_equal [ host, "/ess/sign_in/#{@emp.emp_code}" ], [ uri.host, uri.path ]
+      assert_equal OpenSSL::HMAC.hexdigest("SHA256", secret, "#{@emp.emp_code}:#{q['expires_at']}"), q["signature"]
+      get authenticated_root_path
+    end
   end
 
   test "Exam is only in the menu of PD HR / admin and the listed employees" do

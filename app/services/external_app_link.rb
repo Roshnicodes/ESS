@@ -15,6 +15,9 @@ require "cgi"
 #               HMAC-SHA256(ASA_KRA_SSO_SECRET, "<emp_code>:<expires_at>")         (secret = ESS_SSO_SECRET on asakra)
 #   Exam:       a plain link (EXAM_URL) – the exam portal has its own HR login; shown only to PD HR / admin
 #               and the employee codes in EXAM_ACCESS_CODES.
+#   Apurti /    <APURTI_URL or LEAP_URL>/ess/sign_in/<emp_code>?expires_at=<unix>&signature=
+#   LEAP:       HMAC-SHA256(APURTI_SSO_SECRET / LEAP_SSO_SECRET, "<emp_code>:<expires_at>")  (secret = ESS_SSO_SECRET there)
+#               The same employee code is found there and signed in – their own password is not needed.
 class ExternalAppLink
   VALID_FOR = 2.minutes
 
@@ -29,6 +32,8 @@ class ExternalAppLink
     "geohub"      => { label: "GeoHub",      app: :geohub },
     "old_ess"     => { label: "Old ESS",     app: :old_ess },
     "asa_kra"     => { label: "ASA KRA",     app: :asa_kra },
+    "apurti"      => { label: "Apurti",      app: :apurti },
+    "leap"        => { label: "LEAP",        app: :leap },
     "exam"        => { label: "Exam",        app: :exam }
   }.freeze
 
@@ -43,6 +48,11 @@ class ExternalAppLink
   def self.old_ess_url = (AppSetting.get("OLD_ESS_URL").presence || "https://ess.asaindia.org").chomp("/")
   def self.asa_kra_url = (AppSetting.get("ASA_KRA_URL").presence || "https://asakra.asaindia.org").chomp("/")
   def self.exam_url    = AppSetting.get("EXAM_URL").to_s.strip.chomp("/").presence
+  def self.apurti_url  = AppSetting.get("APURTI_URL").to_s.strip.chomp("/").presence
+  def self.leap_url    = AppSetting.get("LEAP_URL").to_s.strip.chomp("/").presence
+
+  # apps that take a plain "<url>/ess/sign_in/<emp_code>" signed link
+  ESS_SIGN_IN_APPS = { apurti: :apurti_url, leap: :leap_url }.freeze
 
   # Who sees a tool in the menu (and may open it). Exam: PD HR / admin + the listed employee codes.
   def self.visible?(key, user)
@@ -53,13 +63,15 @@ class ExternalAppLink
     codes.include?(user.emp_code.to_s.strip.downcase)
   end
 
-  SECRET_SETTING = { kra: "KRA_SSO_SECRET", geohub: "GEOHUB_SSO_SECRET", old_ess: "OLD_ESS_SSO_SECRET", asa_kra: "ASA_KRA_SSO_SECRET" }.freeze
+  SECRET_SETTING = { kra: "KRA_SSO_SECRET", geohub: "GEOHUB_SSO_SECRET", old_ess: "OLD_ESS_SSO_SECRET", asa_kra: "ASA_KRA_SSO_SECRET",
+                     apurti: "APURTI_SSO_SECRET", leap: "LEAP_SSO_SECRET" }.freeze
 
   def self.secret_for(app) = AppSetting.get(SECRET_SETTING.fetch(app)).to_s
 
   def self.configured?(key)
     app = TOOLS.dig(key.to_s, :app) or return false
     return exam_url.present? if app == :exam
+    return public_send(ESS_SIGN_IN_APPS[app]).present? && secret_for(app).present? if ESS_SIGN_IN_APPS.key?(app)
     app == :old_ess || secret_for(app).present?   # old ESS: login page until its secret is set
   end
 
@@ -71,6 +83,10 @@ class ExternalAppLink
     app = TOOLS[key.to_s][:app]
 
     return exam_url if app == :exam
+    if ESS_SIGN_IN_APPS.key?(app)
+      sig = OpenSSL::HMAC.hexdigest("SHA256", secret_for(app), "#{code}:#{expires_at}")
+      return "#{public_send(ESS_SIGN_IN_APPS[app])}/ess/sign_in/#{CGI.escape(code)}?#{URI.encode_www_form(expires_at: expires_at, signature: sig)}"
+    end
     if app == :asa_kra
       sig = OpenSSL::HMAC.hexdigest("SHA256", secret_for(:asa_kra), "#{code}:#{expires_at}")
       return "#{asa_kra_url}/users/ess_sign_in/#{CGI.escape(code)}?#{URI.encode_www_form(expires_at: expires_at, signature: sig)}"
