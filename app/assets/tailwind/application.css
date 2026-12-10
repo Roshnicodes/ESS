@@ -268,6 +268,17 @@
   .tbl-stack td, .tbl-review td { font-size: 9.5px !important; }
   .tbl-review tbody td:is([data-label="Date"], [data-label*="Total"], [data-label*="Amount"], [data-label="Deduction"], [data-label*="Reading"], [data-label*="Rate"], [data-label="KM"], [data-label*="/km" i], [data-label*="Days"], [data-label*="Mode"]),
   .tbl-review tbody td:is([data-label="Date"], [data-label*="Total"], [data-label*="Amount"], [data-label="Deduction"], [data-label*="Reading"], [data-label*="Rate"], [data-label="KM"], [data-label*="/km" i], [data-label*="Days"], [data-label*="Mode"]) * { white-space: nowrap !important; overflow-wrap: normal !important; }
+  /* claim tables: numbers right aligned and only as wide as the value, date / mode on one line, the
+     deduction pair kept small, every remaining width goes to the text columns (place, purpose …) */
+  .tbl-review :is(th, td).c-num, .tbl-review :is(th, td).c-ded { text-align: right !important; white-space: nowrap !important; width: 1% !important; }
+  .tbl-review :is(th, td).c-tight { white-space: nowrap !important; width: 1% !important; }
+  .tbl-review td:is(.c-num, .c-ded, .c-tight) * { white-space: nowrap !important; }
+  .tbl-review :is(th, td).c-ded-remark { width: 7% !important; }
+  .tbl-review :is(th, td).c-wide { min-width: 32mm !important; }
+  .tbl-review :is(th, td).c-mid { min-width: 17mm !important; }
+  .tbl-review th:is(.c-num, .c-ded, .c-tight) { white-space: normal !important; }
+  .tbl-review th:is(.c-num, .c-ded) { min-width: 11mm !important; }   /* "No of Days" in two lines, not three */
+  .tbl-review td.c-ded, .tbl-review td.c-ded-remark { color: #475569 !important; }
   /* paper carries no action controls – only the record itself */
   .no-print, .tbl .no-print, .tbl-stack .no-print, .tbl-review .no-print { display: none !important; }
   .seal-foot { margin: 0 0 -14px; padding-right: .5rem; }

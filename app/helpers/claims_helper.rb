@@ -13,7 +13,8 @@ module ClaimsHelper
   def modes_with_current(modes, current) = current && !modes.include?(current) ? modes + [ current ] : modes
 
   def nd(date)  = tag.span(d(date), class: "whitespace-nowrap")
-  def ndt(time) = tag.span(dt(time), class: "whitespace-nowrap")
+  # date and time may go on two lines on a narrow screen column (never over the next column); one line in print
+  def ndt(time) = time && safe_join([ tag.span(d(time), class: "whitespace-nowrap"), tag.span(time.strftime("%I:%M %p"), class: "whitespace-nowrap") ], " ")
 
   # Read-only column definitions per section, same order/labels as the live ESS claim form:
   # [title, headers (before AMOUNT/DEDUCTION/TOTAL), ->(line) { cells }]
@@ -30,5 +31,22 @@ module ClaimsHelper
       claim_incidentals: [ "E. Incidental Expenses (Misc/Meeting/Others)", [ "Date", "Particular", "Bill No" ],
         ->(l) { [ nd(l.expense_date), l.particular, l.bill_no ] } ]
     }
+  end
+
+  # Column kind of a claim table heading, used by the print layout (and screen widths):
+  #   c-num  numbers (KM, rate, meter reading, days, amounts) – right aligned, one line, as narrow as the value
+  #   c-tight date / mode – one line, as narrow as the value
+  #   c-ded / c-ded-remark – the deduction pair, kept small
+  #   c-wide  free text (purpose, particular, remark) – gets room for a few words per line
+  #   c-mid   place / city – room for a place name
+  def claim_col_class(head)
+    h = head.to_s
+    return "c-ded-remark" if h.match?(/deduction remark/i)
+    return "c-ded" if h.match?(/^deduction/i)
+    return "c-wide" if h.match?(/purpose|particular|remark|tasks|action points/i)
+    return "c-num" if h.match?(/\bkm\b|\/km|reading|rate|days|amt|amount|total/i)
+    return "c-tight" if h.match?(/date|mode|bill no|ticket no/i)   # bill / ticket no. (PNR-4455667788) on one line
+    return "c-mid" if h.match?(/place|city/i)
+    ""
   end
 end
