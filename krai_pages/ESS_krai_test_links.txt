@@ -1,7 +1,7 @@
 ASA ESS (hr.asaindia.org) – krai mail page: ess_notification.aspx
 Parameters (same as KRA / Guest House): to_email, to_name, subject, message, link, employee_name, employee_code, quarter, month, reviewer_role, reviewer_name, action, remarks, mail_type
 action values: pending, forwarded, approved, returned, rejected, cancelled, deleted, closed, information
-mail_type values: tour_pending, tour_forwarded, tour_approved, tour_returned, tour_rejected, tour_cancelled, tour_deleted, tour_info, claim_pending, claim_forwarded, claim_approved, claim_returned, claim_rejected, claim_closed, claim_query, claim_query_info, claim_info
+mail_type values: tour_pending, tour_forwarded, tour_approved, tour_returned, tour_rejected, tour_cancelled, tour_deleted, tour_info, claim_pending, claim_forwarded, claim_approved, claim_returned, claim_rejected, claim_closed, claim_query, claim_query_info, claim_info, claim_paid, circular_published, password_reset, late_claim_pending, late_claim_approved, late_claim_rejected
 Allowed caller IP (ESS server): 143.110.255.154
 Test: replace YOUR_EMAIL with your email and open each link – page should answer {"success":true,"message":"Email sent"}
 
@@ -23,3 +23,5 @@ https://krai.asaindia.org/ess_notification.aspx?to_email=YOUR_EMAIL%40asabhopal.
 6. Claim approved (employee ko)
 https://krai.asaindia.org/ess_notification.aspx?to_email=YOUR_EMAIL%40asabhopal.org&to_name=Roshni+Tiwari&subject=ASA+ESS%3A+Your+claim+is+approved&message=Claim+approved+by+Swapnil+Amne.+Ref%3A+LM-2026-000019+%7C+Local+Mileage+Oct-2026+%7C+Claim+amount%3A+Rs.+1012.50&link=https%3A%2F%2Fhr.asaindia.org%2Ftours%2F19%2Fclaim&employee_name=Roshni+Tiwari&employee_code=1752&quarter=&month=&reviewer_role=Approver&reviewer_name=Swapnil+Amne&action=approved&remarks=ok&mail_type=claim_approved
 
+7. Password reset (employee ko) – button "Set new password", no Employee / Status table
+https://krai.asaindia.org/ess_notification.aspx?to_email=YOUR_EMAIL%40asabhopal.org&to_name=Roshni+Tiwari&subject=ASA+ESS%3A+Reset+your+password&message=We+received+a+request+to+reset+your+ESS+password.+Open+the+link+to+set+a+new+password.+It+works+once+and+expires+in+6+hours.+If+you+did+not+ask+for+this%2C+ignore+this+mail.&link=https%3A%2F%2Fhr.asaindia.org%2Fforgot-password%2Fedit%3Ftoken%3DTEST&employee_name=Roshni+Tiwari&employee_code=1752&quarter=&month=&reviewer_role=&reviewer_name=&action=pending&remarks=&mail_type=password_reset
