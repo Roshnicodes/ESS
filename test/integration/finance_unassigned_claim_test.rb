@@ -29,6 +29,11 @@ class FinanceUnassignedClaimTest < ActionDispatch::IntegrationTest
     sign_in @fin
     get approvals_claims_path
     assert_match approvals_claim_path(@claim), response.body
+    get approvals_claim_path(@claim)
+    assert_response :success, "the Review page opens (no 'not authorized')"
+    assert_match "Finance – final approval", response.body
+    get tour_path(@claim.tour)
+    assert_response :success, "the History link opens too"
     coding = finance_mapping
     patch approve_approvals_claim_path(@claim), params: { remark: "ok", project_id: coding.project_id,
       budget_line_item_id: coding.budget_line_item_id, budget_line_item_code_id: coding.budget_line_item_code_id }

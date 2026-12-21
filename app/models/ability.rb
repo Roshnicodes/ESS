@@ -23,6 +23,8 @@ class Ability
     can :read,   Tour, tour_claim: { l1_approver_id: user.id }
     can :read,   Tour, tour_claim: { l2_approver_id: user.id }
     can :read,   Tour, tour_claim: { finance_approver_id: user.id }
+    # claim that reached Finance before HR set the employee's Finance person: that person may open it
+    can :read,   Tour, tour_claim: { finance_approver_id: nil, status: "finance_pending" }, user: { finance_approver_id: user.id }
     can :decide, Tour do |t| t.approvable_by?(user) end
 
     can :read,   TourClaim, user_id: user.id
@@ -37,6 +39,7 @@ class Ability
     can :read,   TourClaim, approval_steps: { approver_id: user.id }
     can :read,   Tour, tour_claim: { approval_steps: { approver_id: user.id } }
     can :read,   TourClaim, finance_approver_id: user.id
+    can :read,   TourClaim, finance_approver_id: nil, status: "finance_pending", user: { finance_approver_id: user.id }   # see TourClaim.in_queue_of
     can :review, TourClaim do |c| c.current_reviewer?(user) end
 
     can :read, [ TravelMode, City, Project, BudgetLineItem, BudgetLineItemCode ]
@@ -46,7 +49,8 @@ class Ability
     can [ :read, :create, :update, :toggle, :make_primary ], BankAccount, user_id: user.id
     can :read, BankAccount do |b|
       b.tour_claims.where(finance_approver_id: user.id).exists? ||
-        (user.pd_finance? && b.tour_claims.where(finance_approver_id: nil).exists?)   # no Finance set → PD Finance handles it
+        (user.pd_finance? && b.tour_claims.where(finance_approver_id: nil).exists?) ||   # no Finance set → PD Finance handles it
+        b.tour_claims.where(finance_approver_id: nil, status: "finance_pending", user_id: User.where(finance_approver_id: user.id).select(:id)).exists?
     end
 
     # --- PD HR: cutoff day rules, travel mode master, employees -----------
