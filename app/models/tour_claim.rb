@@ -117,6 +117,8 @@ class TourClaim < ApplicationRecord
     queues = queues.or(where(status: "finance_pending", finance_approver_id: u.id))
     queues = queues.or(where(status: "extra_pending", extra_approver_id: u.id))
     queues = queues.or(where(status: "finance_query", id: ClaimQuery.open.where(asked_to_id: u.id).select(:tour_claim_id)))
+    # reached Finance before HR set the employee's Finance person → that person sees it too
+    queues = queues.or(where(status: "finance_pending", finance_approver_id: nil, user_id: User.where(finance_approver_id: u.id).select(:id)))
     finance_pool?(u) ? queues.or(where(status: "finance_pending", finance_approver_id: nil)) : queues
   }
 
@@ -197,7 +199,7 @@ class TourClaim < ApplicationRecord
     (submitted? && l1_approver_id == u.id) ||
       (l1_approved? && l2_approver_id == u.id) ||
       (extra_pending? && extra_approver_id == u.id) ||
-      (finance_pending? && (finance_approver_id ? finance_approver_id == u.id : self.class.finance_pool?(u)))
+      (finance_pending? && (finance_approver_id ? finance_approver_id == u.id : (self.class.finance_pool?(u) || user&.finance_approver_id == u.id)))
   end
 
   # :l1, :l2 or :finance – which step the current reviewer is doing (:reply = answering Finance's question)
