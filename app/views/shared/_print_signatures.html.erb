@@ -1,14 +1,16 @@
 <%# locals: (rows:, seal: nil) %>
+<%# rows: [[role, person, time, remark?], …] – the remark (if any) is printed under the time %>
 <%# printed only: who signed / approved and when – rows: [[role, person, time], …]; the stamp sits beside them, on
     the same line, so the block never spills onto a page of its own %>
 <div class="print-only print-sign-row mt-3">
   <div class="grid flex-1 gap-2" style="grid-template-columns: repeat(<%= [rows.size, 1].max %>, minmax(0, 1fr));">
-    <% rows.each do |role, person, at| %>
+    <% rows.each do |role, person, at, remark| %>
       <div class="rounded border border-slate-300 p-2 text-center">
         <div class="h-8"></div>
         <div class="border-t border-slate-400 pt-1 text-[10px] font-bold uppercase tracking-wide text-slate-700"><%= role %></div>
         <div class="text-[10.5px] text-slate-800"><%= person || "—" %></div>
         <div class="text-[9.5px] text-slate-500"><%= at ? dt(at) : "" %></div>
+        <% if remark.present? %><div class="mt-0.5 text-[9px] italic leading-tight text-slate-600">“<%= remark %>”</div><% end %>
       </div>
     <% end %>
   </div>

@@ -236,11 +236,10 @@ module ApplicationHelper
     log.actor&.name || "System"
   end
 
+  # The remark written with an approval, forward, return, reject, cancel, query … – shown under that line.
   def history_remark(log)
-    # Remarks remain part of the audit record but are intentionally not shown
-    # in the compact history.  The only exception is a deduction's line item,
-    # exposed separately below so employees can see what was reduced.
-    nil
+    return nil if log.action == "deduction_updated"   # its lines are shown by history_deduction_details
+    log.remark.to_s.strip.presence
   end
 
   def history_deduction_details(log)

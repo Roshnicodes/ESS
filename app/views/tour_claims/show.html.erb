@@ -6,6 +6,7 @@
 <%= render "tour_claims/summary", claim: @claim %>
 <div class="seal-foot print:hidden"><%= approval_seal(@claim, top: "Claim") %></div>
 <%= render "shared/print_signatures", seal: approval_seal(@claim, top: "Claim"), rows: [ [ "Employee", @claim.user.name, @claim.submitted_at ],
-      [ "L1", (@claim.l1_approved_by || @claim.l1_approver)&.name, @claim.l1_approved_at ],
-      ([ "L2", (@claim.l2_approved_by || @claim.l2_approver)&.name, @claim.l2_approved_at ] if @claim.l2_approver_id),
-      [ "Finance", (@claim.approved_by || @claim.finance_approver)&.name, @claim.approved_at ] ].compact %>
+      [ "L1", (@claim.l1_approved_by || @claim.l1_approver)&.name, @claim.l1_approved_at, @claim.l1_remark ],
+      ([ "L2", (@claim.l2_approved_by || @claim.l2_approver)&.name, @claim.l2_approved_at, @claim.l2_remark ] if @claim.l2_approver_id) ].compact +
+      @claim.approval_steps.map { |s| [ s.label, (s.acted_by || s.approver)&.name, s.acted_at, s.remark ] } +
+      [ [ "Finance", (@claim.approved_by || @claim.finance_approver)&.name, @claim.approved_at, @claim.finance_remark ] ] %>

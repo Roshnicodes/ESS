@@ -63,6 +63,7 @@
 <% end %>
 
 <%= render "shared/print_signatures", seal: approval_seal(t, top: "Tour Plan"), rows: [ [ "Employee", t.user.name, t.submitted_at ],
-      [ "L1 · Reporting Manager", t.approver&.name, t.l1_approved_at ],
-      ([ "L2 · Functional Manager", t.l2_approver.name, t.l2_approver_id == t.decided_by_id ? t.approved_at : t.l2_approved_at ] if t.l2_approver) ].compact +
-      t.approval_steps.map { |s| [ s.label, s.approver.name, s.acted_at ] } %>
+      [ "L1 · Reporting Manager", t.approver&.name, t.l1_approved_at, t.l1_remark.presence || (t.decision_remark if t.decided_by_id && t.decided_by_id == t.approver_id) ],
+      ([ "L2 · Functional Manager", t.l2_approver.name, t.l2_approver_id == t.decided_by_id ? t.approved_at : t.l2_approved_at,
+          t.l2_approver_id == t.decided_by_id ? t.decision_remark : t.l2_remark ] if t.l2_approver) ].compact +
+      t.approval_steps.map { |s| [ s.label, s.approver.name, s.acted_at, s.remark ] } %>

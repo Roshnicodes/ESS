@@ -9,6 +9,7 @@
         <span class="font-medium text-slate-800"><%= action_label(log) %></span>
         <% if (actor = history_actor_label(log)) %><span class="text-xs text-slate-500">· <%= actor %></span><% end %>
         <% history_deduction_details(log).each do |detail| %><span class="text-xs font-medium text-rose-700"><%= detail %></span><% end %>
+        <% if (remark = history_remark(log)) %><span class="basis-full pl-0 text-xs italic text-slate-600 sm:pl-42">Remark: “<%= remark %>”</span><% end %>
       </li>
     <% end %>
     <% if visible_logs.blank? %><li class="text-xs text-slate-400">No activity yet</li><% end %>
