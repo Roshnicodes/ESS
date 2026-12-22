@@ -64,7 +64,7 @@ class LocalMileagesController < ApplicationController
   end
 
   def claim_params
-    params.require(:tour_claim).permit(:bank_account_id, :helmet_declaration,
+    params.require(:tour_claim).permit(:bank_account_id, :km_excess_reason, :helmet_declaration,
       claim_local_travels_attributes: %i[id position amount _destroy travel_date place_from place_to travel_mode_id meter_from meter_to kilometers purpose])
   end
 end

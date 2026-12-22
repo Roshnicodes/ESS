@@ -80,6 +80,8 @@ class TourClaim < ApplicationRecord
   validate  :lines_inside_tour_dates
   validate  :local_month_still_open, if: -> { type_local? && (submitting? || new_record?) }
   validate  :finance_coding_present, if: -> { approved? }
+  before_validation(if: -> { submitting? && type_local? }) { self.km_limit = self.class.local_km_limit }   # limit at sending
+  validate  :km_excess_reason_given, if: -> { submitting? && km_over_limit? }
 
   normalizes :utr_no, with: ->(v) { v.to_s.strip.upcase.gsub(/\s+/, "").presence }
   normalizes :payment_remark, with: ->(v) { v.to_s.squish.presence }
@@ -230,6 +232,23 @@ class TourClaim < ApplicationRecord
   LATE_CLAIM_COO_POSITION = 99   # after every other extra approver
 
   def late_local_claim? = type_local? && local_claim_month.present? && LateClaimRequest.approved_for?(user, local_claim_month)
+
+  # ---- local mileage KM limit -------------------------------------------------------------------
+  # Total KM of a local mileage claim above the limit needs the employee's reason. The limit is the
+  # setting LOCAL_KM_LIMIT (PD HR: Masters → Local Mileage Cutoff Day), 850 when not set. The limit in
+  # force when the claim is sent is stored on it (km_limit), so changing the setting later does not
+  # change claims already sent.
+  DEFAULT_LOCAL_KM_LIMIT = 850
+  KM_LIMIT_SETTING = "LOCAL_KM_LIMIT"
+
+  def self.local_km_limit
+    value = AppSetting.get(KM_LIMIT_SETTING).to_s.strip
+    value.match?(/\A\d+\z/) && value.to_i.positive? ? value.to_i : DEFAULT_LOCAL_KM_LIMIT
+  end
+
+  def total_km = claim_local_travels.reject(&:marked_for_destruction?).sum { |l| l.kilometers.to_d }
+  def km_limit_in_force = km_limit || self.class.local_km_limit
+  def km_over_limit? = type_local? && total_km > km_limit_in_force
 
   def extra_reason = extra_needs.map(&:first).uniq.join(", ").presence
   def pending_steps = approval_steps.reject(&:done?)
@@ -540,6 +559,11 @@ class TourClaim < ApplicationRecord
   # Blank "Less Advance Taken" means no advance was taken.
   def default_advance_to_zero
     self.advance_amount = 0 if advance_amount.blank?
+  end
+
+  def km_excess_reason_given
+    return if km_excess_reason.to_s.strip.present?
+    errors.add(:base, "Total KM is #{total_km.to_s("F")} – above the limit of #{km_limit_in_force} KM. Write the reason in “Why is the total KM above #{km_limit_in_force}?” before sending.")
   end
 
   def local_month_still_open

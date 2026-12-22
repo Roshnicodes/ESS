@@ -1154,6 +1154,8 @@ CREATE TABLE public.tour_claims (
     utr_updated_by_id bigint,
     under_process_at timestamp(6) without time zone,
     under_process_by_id bigint,
+    km_excess_reason text,
+    km_limit integer,
     CONSTRAINT chk_claims_advance_positive CHECK ((advance_amount >= (0)::numeric)),
     CONSTRAINT chk_claims_finance_coding_on_approval CHECK ((((status)::text <> 'approved'::text) OR ((project_id IS NOT NULL) AND (budget_line_item_id IS NOT NULL) AND (budget_line_item_code_id IS NOT NULL) AND (approved_at IS NOT NULL)))),
     CONSTRAINT chk_claims_l1 CHECK ((((status)::text <> 'l1_approved'::text) OR ((l1_approved_at IS NOT NULL) AND (l2_approver_id IS NOT NULL)))),
@@ -3586,6 +3588,7 @@ ALTER TABLE ONLY public.projects
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261222100001'),
 ('20261125100001'),
 ('20261106120001'),
 ('20261105120001'),

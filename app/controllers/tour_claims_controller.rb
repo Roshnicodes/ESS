@@ -115,7 +115,7 @@ class TourClaimsController < ApplicationController
   LINE_AMOUNTS = %i[id position amount deduction_amount deduction_remark _destroy].freeze
 
   def claim_params
-    params.require(:tour_claim).permit(:bank_account_id, 
+    params.require(:tour_claim).permit(:bank_account_id, :km_excess_reason, 
       :general_description, :advance_amount, :helmet_declaration,
       claim_city_travels_attributes: LINE_AMOUNTS + %i[travel_date departure_city arrival_city travel_mode_id ticket_quota bill_ticket_no remark],
       claim_local_travels_attributes: LINE_AMOUNTS + %i[travel_date place_from place_to travel_mode_id meter_from meter_to kilometers purpose],

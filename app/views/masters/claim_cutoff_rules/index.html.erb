@@ -17,7 +17,20 @@
       <%= link_to(@global ? edit_masters_claim_cutoff_rule_path(@global) : new_masters_claim_cutoff_rule_path, class: "btn-primary w-full") do %><%= icon(:pencil) %> Change day<% end %>
     </div>
   </div>
-  <div class="card overflow-hidden lg:col-span-2 fade-up" data-controller="table-filter">
+  <%= form_with url: km_limit_masters_claim_cutoff_rules_path, method: :patch, class: "card overflow-hidden fade-up lg:col-start-1 print:hidden" do %>
+    <div class="card-head"><span class="card-title"><span class="icon-chip bg-amber-50 text-amber-600"><%= icon(:truck) %></span>Local mileage KM limit</span></div>
+    <div class="card-body space-y-3 text-sm">
+      <p class="text-slate-600">If the total KM of a local mileage claim is above this, the employee must write the reason before sending it.</p>
+      <div class="flex items-end gap-2">
+        <div class="flex-1"><label class="lbl" for="km_limit">KM limit</label>
+          <%= number_field_tag :km_limit, @km_limit, min: 1, step: 1, required: true, class: "inp text-right" %></div>
+        <%= button_tag class: "btn-primary", data: { turbo_confirm: "Change the local mileage KM limit? Claims already sent keep their limit." } do %><%= icon(:check) %> Save<% end %>
+      </div>
+      <p class="text-xs text-slate-500"><% if @km_limit_row&.value.present? %>Last changed by <b><%= @km_limit_row.updated_by&.name || "—" %></b> on <%= dt(@km_limit_row.updated_at) %>.<% else %>Default <%= TourClaim::DEFAULT_LOCAL_KM_LIMIT %> KM (not changed yet).<% end %>
+        Claims already sent keep the limit they were sent with.</p>
+    </div>
+  <% end %>
+  <div class="card overflow-hidden lg:col-span-2 lg:col-start-2 lg:row-span-2 lg:row-start-1 fade-up" data-controller="table-filter">
     <div class="card-head"><span class="card-title"><span class="icon-chip bg-violet-50 text-violet-600"><%= icon(:users) %></span>Employee-wise overrides</span>
       <%= link_to new_masters_claim_cutoff_rule_path(employee: 1), class: "btn-soft btn-xs" do %><%= icon(:plus) %> Add employee rule<% end %></div>
     <%= render "shared/table_filter_field", placeholder: "Search employee name or code…" %>

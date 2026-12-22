@@ -104,7 +104,9 @@ Rails.application.routes.draw do
         get :template
       end
     end
-    resources :claim_cutoff_rules, only: %i[index new create edit update destroy]
+    resources :claim_cutoff_rules, only: %i[index new create edit update destroy] do
+      patch :km_limit, on: :collection   # local mileage KM limit (above it the employee writes why)
+    end
     # No destroy: an IOM / Circular is deactivated, never deleted (its audit trail is append-only)
     # Old IOMs: Excel sheet + whole folder of files (before the :id routes so "import" is not an id)
     resource :circular_import, only: %i[new create], path: "circulars/import" do

@@ -77,7 +77,16 @@
         <% end %>
       </tbody>
     </table>
-    <div class="sub-total-bar"><span>Sub total</span><b data-review-sub><%= inr(claim.public_send(TourClaim::SECTIONS[assoc])) %></b></div>
+    <div class="sub-total-bar">
+      <% if assoc == :claim_local_travels %><span>Total KM</span><b class="mr-4"><%= claim.total_km.to_s("F") %></b><% end %>
+      <span>Sub total</span><b data-review-sub><%= inr(claim.public_send(TourClaim::SECTIONS[assoc])) %></b>
+    </div>
+    <% if assoc == :claim_local_travels && claim.km_over_limit? %>
+      <div class="km-over-note border-t border-amber-200 bg-amber-50/80 px-5 py-2 text-sm text-amber-900">
+        <b>Total KM <%= claim.total_km.to_s("F") %> is above the limit of <%= claim.km_limit_in_force %> KM.</b>
+        Reason: <%= claim.km_excess_reason.presence ? "“#{claim.km_excess_reason}”" : "not given" %>
+      </div>
+    <% end %>
   </div>
 <% end %>
 

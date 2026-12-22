@@ -61,6 +61,16 @@
   <%= render "tour_claims/section", f: f, assoc: :claim_local_travels, key: "local", icon_name: :truck, tone: "leaf",
         title: (local ? nil : "B. Local Travel"),
         heads: ["Date", "Place From", "Place To", "Mode of Travel", "Met. Reading from", "Met. Reading to", "KM", "Purpose/Bill or Ticket Ref", "₹/km", "Amount"] + ded %>
+  <% if local %>
+    <%# above the KM limit the employee writes why (checked again when the claim is sent) %>
+    <div class="card border-l-4 border-amber-400 fade-up" data-km-reason data-limit="<%= @claim.km_limit_in_force %>" <%= "hidden" unless @claim.km_over_limit? %>>
+      <div class="card-body space-y-2">
+        <%= f.label :km_excess_reason, class: "lbl" do %>Why is the total KM above <%= @claim.km_limit_in_force %>? <span class="text-rose-500">*</span><% end %>
+        <p class="text-xs text-amber-800">Total KM of this claim is more than <%= @claim.km_limit_in_force %>. Write the reason – the claim cannot be sent without it, and L1 / Finance will see it.</p>
+        <%= f.text_area :km_excess_reason, rows: 2, maxlength: 1000, class: "inp", placeholder: "Reason (required when total KM is above #{@claim.km_limit_in_force})" %>
+      </div>
+    </div>
+  <% end %>
   <% unless local %>
     <%= render "tour_claims/section", f: f, assoc: :claim_lodgings, key: "lodging", icon_name: :bed, tone: "violet",
           title: "C. Lodging Expenses (Stay Expenses)",

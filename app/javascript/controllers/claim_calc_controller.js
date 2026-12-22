@@ -23,6 +23,17 @@ export default class extends Controller {
       const cell = section.querySelector("[data-subtotal]")
       if (cell) cell.textContent = this.money(sub)
       grand += sub
+      // B. Local Travel: total KM under the table; above the limit the reason box shows
+      const kmCell = section.querySelector("[data-total-km]")
+      if (kmCell) {
+        let km = 0
+        section.querySelectorAll("[data-nested-rows-target='container'] > [data-nested-row]").forEach((row) => {
+          if (row.dataset.removed !== "true") km += this.num(row.querySelector('[data-calc="km"]')?.value)
+        })
+        kmCell.textContent = km.toFixed(1)
+        const box = this.element.querySelector("[data-km-reason]")
+        if (box) box.hidden = !(km > this.num(box.dataset.limit))
+      }
     })
     this.grandTargets.forEach((el) => { el.textContent = this.money(grand) })
     const adv = this.hasAdvanceTarget ? this.num(this.advanceTarget.value) : 0
