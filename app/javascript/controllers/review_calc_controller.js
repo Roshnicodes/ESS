@@ -19,8 +19,7 @@ export default class extends Controller {
         if (cell) cell.textContent = this.money(total)
         sub += total
       })
-      const s = section.querySelector("[data-review-sub]")
-      if (s) s.textContent = this.money(sub)
+      section.querySelectorAll("[data-review-sub]").forEach((s) => { s.textContent = this.money(sub) })
       grand += sub
     })
     this.element.querySelectorAll("[data-review-grand]").forEach((el) => { el.textContent = this.money(grand) })

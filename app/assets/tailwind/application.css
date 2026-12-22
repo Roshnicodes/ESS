@@ -289,6 +289,11 @@
 /* ---------- section sub total: always under its table ---------- */
 .sub-total-bar { display: flex; justify-content: flex-end; align-items: baseline; gap: .6rem; padding: .6rem 1.25rem; border-top: 1px solid rgb(226 232 240 / .9); background: rgb(240 253 244 / .6); font-size: 13px; color: var(--color-slate-500); }
 .sub-total-bar b { font-size: 15px; color: var(--color-slate-900); }
+/* B. Local Travel: Total KM + Sub total sit in the table's last line on wide screens / paper; this bar only
+   where the table turns into cards (review page below md, claim form below xl) */
+@media (width >= 48rem) { .sub-total-bar.sub-total-bar-phone { display: none; } }
+@media (width >= 80rem) { .sub-total-bar.sub-total-bar-narrow { display: none; } }
+@media print { .sub-total-bar.sub-total-bar-phone, .sub-total-bar.sub-total-bar-narrow { display: none !important; } }
 @media print { .sub-total-bar { padding: 4px 8px; font-size: 11px; background: #f0fdf4 !important; } .sub-total-bar b { font-size: 12px; }
   .km-over-note { padding: 4px 8px !important; font-size: 10.5px !important; background: #fffbeb !important; } }
 

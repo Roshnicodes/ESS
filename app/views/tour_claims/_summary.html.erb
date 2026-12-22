@@ -78,15 +78,17 @@
       </tbody>
       <% if assoc == :claim_local_travels && (km_col = heads.index("KM")) %>
         <%# total KM right under the KM column (screen md+ and print) %>
+        <%# one closing line: Total KM under the KM column, Sub total under the Total column %>
         <tfoot class="hidden md:table-footer-group print:table-footer-group"><tr class="bg-emerald-50/60 font-semibold text-slate-800">
           <td colspan="<%= km_col %>" class="text-right text-xs uppercase tracking-wide text-slate-500">Total KM</td>
-          <td class="c-num"><%= claim.total_km.to_s("F") %></td>
-          <td colspan="<%= heads.size - km_col - 1 + 4 %>"></td>
+          <td class="c-num font-bold"><%= claim.total_km.to_s("F") %></td>
+          <td colspan="<%= heads.size - km_col - 1 + 3 %>" class="text-right text-xs uppercase tracking-wide text-slate-500">Sub total</td>
+          <td class="c-num font-bold text-slate-900 md:text-right" data-review-sub><%= inr(claim.public_send(TourClaim::SECTIONS[assoc])) %></td>
         </tr></tfoot>
       <% end %>
     </table>
-    <div class="sub-total-bar">
-      <% if assoc == :claim_local_travels %><span class="md:hidden print:hidden">Total KM</span><b class="mr-4 md:hidden print:hidden"><%= claim.total_km.to_s("F") %></b><% end %>
+    <div class="sub-total-bar <%= "sub-total-bar-phone" if assoc == :claim_local_travels %>">
+      <% if assoc == :claim_local_travels %><span>Total KM</span><b class="mr-4"><%= claim.total_km.to_s("F") %></b><% end %>
       <span>Sub total</span><b data-review-sub><%= inr(claim.public_send(TourClaim::SECTIONS[assoc])) %></b>
     </div>
     <% if assoc == :claim_local_travels && claim.km_over_limit? %>

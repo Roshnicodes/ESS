@@ -20,15 +20,18 @@
     </tbody>
     <% if key == "local" && (km_col = heads.index("KM")) %>
       <%# total KM right under the KM column %>
+      <%# one closing line: Total KM under the KM column, Sub total under Total Amt. %>
       <tfoot class="hidden xl:table-footer-group"><tr class="bg-emerald-50/60 font-semibold text-slate-800">
         <td colspan="<%= km_col %>" class="text-right text-xs uppercase tracking-wide text-slate-500">Total KM</td>
-        <td class="px-2 text-sm" data-total-km><%= f.object.total_km.to_s("F") %></td>
-        <td colspan="<%= heads.size - km_col %>"></td>
+        <td class="px-2 text-sm font-bold" data-total-km><%= f.object.total_km.to_s("F") %></td>
+        <td colspan="<%= heads.size - km_col - 2 %>" class="text-right text-xs uppercase tracking-wide text-slate-500">Sub total</td>
+        <td class="text-sm font-bold text-slate-900" data-subtotal><%= inr(f.object.public_send(TourClaim::SECTIONS[assoc])) %></td>
+        <td></td>
       </tr></tfoot>
     <% end %>
   </table>
-  <div class="sub-total-bar">
-    <% if key == "local" %><span class="xl:hidden">Total KM</span><b class="mr-4 xl:hidden" data-total-km><%= f.object.total_km.to_s("F") %></b><% end %>
+  <div class="sub-total-bar <%= "sub-total-bar-narrow" if key == "local" %>">
+    <% if key == "local" %><span>Total KM</span><b class="mr-4" data-total-km><%= f.object.total_km.to_s("F") %></b><% end %>
     <span>Sub total</span><b data-subtotal><%= inr(f.object.public_send(TourClaim::SECTIONS[assoc])) %></b>
   </div>
   <template data-nested-rows-target="template">

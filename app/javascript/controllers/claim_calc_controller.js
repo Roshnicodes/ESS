@@ -20,8 +20,7 @@ export default class extends Controller {
         if (row.dataset.removed === "true") return
         sub += this.row(section.dataset.section, row, event)
       })
-      const cell = section.querySelector("[data-subtotal]")
-      if (cell) cell.textContent = this.money(sub)
+      section.querySelectorAll("[data-subtotal]").forEach((cell) => { cell.textContent = this.money(sub) })
       grand += sub
       // B. Local Travel: total KM under the table; above the limit the reason box shows
       const kmCells = section.querySelectorAll("[data-total-km]")
